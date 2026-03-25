@@ -273,7 +273,7 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 	@SuppressWarnings("deprecation")
 	static class CloseablePath implements Store.CloseableResource, AutoCloseable {
 
-		private static final Logger LOGGER = LoggerFactory.getLogger(CloseablePath.class);
+		private static final Logger logger = LoggerFactory.getLogger(CloseablePath.class);
 
 		private final Path dir;
 		private final TempDirFactory factory;
@@ -311,7 +311,7 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 			try {
 				if (this.cleanupMode == NEVER
 						|| (this.cleanupMode == ON_SUCCESS && selfOrChildFailed(this.extensionContext))) {
-					LOGGER.info(() -> "Skipping cleanup of temp dir %s for %s due to CleanupMode.%s.".formatted(
+					logger.info(() -> "Skipping cleanup of temp dir %s for %s due to CleanupMode.%s.".formatted(
 						this.dir, descriptionFor(this.annotatedElement), this.cleanupMode.name()));
 					return;
 				}
@@ -319,18 +319,18 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 				FileOperations fileOperations = this.extensionContext.getStore(NAMESPACE) //
 						.getOrDefault(FILE_OPERATIONS_KEY, FileOperations.class, FileOperations.DEFAULT);
 				FileOperations loggingFileOperations = file -> {
-					LOGGER.trace(() -> "Attempting to delete " + file);
+					logger.trace(() -> "Attempting to delete " + file);
 					try {
 						fileOperations.delete(file);
-						LOGGER.trace(() -> "Successfully deleted " + file);
+						logger.trace(() -> "Successfully deleted " + file);
 					}
 					catch (IOException e) {
-						LOGGER.trace(e, () -> "Failed to delete " + file);
+						logger.trace(e, () -> "Failed to delete " + file);
 						throw e;
 					}
 				};
 
-				LOGGER.trace(() -> "Cleaning up temp dir " + this.dir);
+				logger.trace(() -> "Cleaning up temp dir " + this.dir);
 				SortedMap<Path, IOException> failures = deleteAllFilesAndDirectories(loggingFileOperations);
 				if (!failures.isEmpty()) {
 					throw createIOExceptionWithAttachedFailures(failures);
@@ -383,7 +383,7 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 
 				@Override
 				public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-					LOGGER.trace(() -> "preVisitDirectory: " + dir);
+					logger.trace(() -> "preVisitDirectory: " + dir);
 					if (isLinkWithTargetOutsideTempDir(dir)) {
 						warnAboutLinkWithTargetOutsideTempDir("link", dir);
 						delete(dir);
@@ -397,7 +397,7 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 
 				@Override
 				public FileVisitResult visitFileFailed(Path file, IOException exc) {
-					LOGGER.trace(exc, () -> "visitFileFailed: " + file);
+					logger.trace(exc, () -> "visitFileFailed: " + file);
 					if (exc instanceof NoSuchFileException && !Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
 						return CONTINUE;
 					}
@@ -408,7 +408,7 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 
 				@Override
 				public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
-					LOGGER.trace(() -> "visitFile: " + file);
+					logger.trace(() -> "visitFile: " + file);
 					if (Files.isSymbolicLink(file) && isLinkWithTargetOutsideTempDir(file)) {
 						warnAboutLinkWithTargetOutsideTempDir("symbolic link", file);
 					}
@@ -418,7 +418,7 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 
 				@Override
 				public FileVisitResult postVisitDirectory(Path dir, IOException exc) {
-					LOGGER.trace(exc, () -> "postVisitDirectory: " + dir);
+					logger.trace(exc, () -> "postVisitDirectory: " + dir);
 					delete(dir);
 					return CONTINUE;
 				}
@@ -430,7 +430,7 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 						return !path.toRealPath().startsWith(rootRealPath);
 					}
 					catch (IOException e) {
-						LOGGER.trace(e,
+						logger.trace(e,
 							() -> "Failed to determine real path for " + path + "; assuming it is not a link");
 						return false;
 					}
@@ -438,7 +438,7 @@ class TempDirectory implements BeforeAllCallback, BeforeEachCallback, ParameterR
 
 				private void warnAboutLinkWithTargetOutsideTempDir(String linkType, Path file) throws IOException {
 					Path realPath = file.toRealPath();
-					LOGGER.warn(() -> """
+					logger.warn(() -> """
 							Deleting %s from location inside of temp dir (%s) \
 							to location outside of temp dir (%s) but not the target file/directory""".formatted(
 						linkType, file, realPath));

@@ -48,6 +48,17 @@
 		<module name="EqualsAvoidNull"/>
 		<module name="EmptyStatement"/>
 		<module name="MissingDeprecated"/>
+		<module name="ConstantName">
+			<property name="applyToPrivate" value="false"/>
+		</module>
+		<module name="ConstantName">
+			<!-- private static final fields may have any name, but loggers must be lowercase-->
+			<property name="format" value="^logger$|^(?!^LOGGER$).*$"/>
+			<property name="applyToPublic" value="false"/>
+			<property name="applyToProtected" value="false"/>
+			<property name="applyToPackage" value="false"/>
+		</module>
+
 	</module>
 
 	<module name="JavadocPackage" />
