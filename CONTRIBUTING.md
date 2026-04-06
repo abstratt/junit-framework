@@ -54,7 +54,7 @@ I hereby agree to the terms of the JUnit Contributor License Agreement.
 
 ### Naming Conventions
 
-Acronym are words.
+Acronyms are words.
 
 Whenever an acronym is included as part of a type name or method name, keep the first
 letter of the acronym uppercase and use lowercase for the rest of the acronym. Otherwise,
