@@ -137,8 +137,7 @@ tasks.withType<Test>().configureEach {
 
 	// Avoid passing unnecessary environment variables to the JVM (from GitHub Actions)
 	if (buildParameters.ci) {
-		environment.remove("RUNNER_TEMP")
-		environment.remove("GITHUB_ACTION")
+		environment.set(environment.map { it.filterKeys { key -> key != "RUNNER_TEMP" && key != "GITHUB_ACTION" } })
 	}
 
 	jvmArgumentProviders.add(CommandLineArgumentProvider {

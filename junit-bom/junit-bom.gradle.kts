@@ -33,15 +33,16 @@ publishing.publications.named<MavenPublication>("maven") {
 
 tasks.withType<GenerateMavenPom>().configureEach {
 	doLast {
-		val xml = destination.readText()
+		val destFile = destination.get().asFile
+		val xml = destFile.readText()
 		require(xml.indexOf("<dependencies>") == xml.lastIndexOf("<dependencies>")) {
-			"BOM must contain exactly one <dependencies> element but contained multiple:\n$destination"
+			"BOM must contain exactly one <dependencies> element but contained multiple:\n$destFile"
 		}
 		require(xml.contains("<dependencyManagement>")) {
-			"BOM must contain a <dependencyManagement> element:\n$destination"
+			"BOM must contain a <dependencyManagement> element:\n$destFile"
 		}
 		require(!xml.contains("<scope>")) {
-			"BOM must not contain <scope> elements:\n$destination"
+			"BOM must not contain <scope> elements:\n$destFile"
 		}
 	}
 }

@@ -51,13 +51,13 @@ develocity {
 
 buildCache {
 	local {
-		isEnabled = !buildParameters.ci
+		enabled.set(!buildParameters.ci)
 	}
 	val buildCacheServer = buildParameters.junit.develocity.buildCache.server
 	if (useDevelocityInstance) {
 		remote(develocity.buildCache) {
 			server = buildCacheServer.orNull
-			isPush = buildParameters.junit.develocity.buildCache.pushEnabled
+			push.set(buildParameters.junit.develocity.buildCache.pushEnabled)
 		}
 	} else {
 		remote<HttpBuildCache> {

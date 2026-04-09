@@ -38,9 +38,9 @@ abstract class UpdateJarAction @Inject constructor(private val operations: ExecO
 
     override fun execute(t: Task) {
         operations.exec {
-            executable = javaLauncher.get()
-                .metadata.installationPath.file("bin/jar").asFile.absolutePath
-            args = this@UpdateJarAction.args.get()
+            executable.set(javaLauncher.get()
+                .metadata.installationPath.file("bin/jar").asFile.absolutePath)
+            args.set(this@UpdateJarAction.args.get())
         }
     }
 }
