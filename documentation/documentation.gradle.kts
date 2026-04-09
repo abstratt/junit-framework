@@ -32,20 +32,20 @@ javaLibrary {
 
 val apiReport = configurations.dependencyScope("apiReport")
 val apiReportClasspath = configurations.resolvable("apiReportClasspath") {
-	extendsFrom(apiReport.get())
+	extendsFrom(apiReport)
 }
 val standaloneConsoleLauncher = configurations.dependencyScope("standaloneConsoleLauncher")
 val standaloneConsoleLauncherClasspath = configurations.resolvable("standaloneConsoleLauncherClasspath") {
-	extendsFrom(standaloneConsoleLauncher.get())
+	extendsFrom(standaloneConsoleLauncher)
 }
 val attestation = configurations.dependencyScope("attestation")
 val attestationClasspath = configurations.resolvable("attestationClasspath") {
-	extendsFrom(attestation.get())
+	extendsFrom(attestation)
 	isTransitive = false
 }
 val allJavadocSinceValues = configurations.dependencyScope("allJavadocSinceValues")
 val allJavadocSinceValuesClasspath = configurations.resolvable("allJavadocSinceValuesClasspath") {
-	extendsFrom(allJavadocSinceValues.get())
+	extendsFrom(allJavadocSinceValues)
 	attributes {
 		attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, named("javadoc-since-values"))
 	}
@@ -154,9 +154,9 @@ tasks {
 	generateOpenTestHtmlReport {
 		mustRunAfter(consoleLauncherTest)
 		inputs.files(consoleLauncherTestEventXmlFiles).withPathSensitivity(RELATIVE).skipWhenEmpty()
-		argumentProviders += CommandLineArgumentProvider {
+		argumentProviders.add(CommandLineArgumentProvider {
 			consoleLauncherTestEventXmlFiles.files.map { it.absolutePath }.toList()
-		}
+		})
 	}
 
 	register<RunConsoleLauncher>("consoleLauncher") {
@@ -214,16 +214,16 @@ tasks {
 	}
 
 	val generateApiTables by registering(JavaExec::class) {
-		classpath = tools.runtimeClasspath
+		classpath.setFrom(tools.runtimeClasspath)
 		mainClass = "org.junit.api.tools.ApiReportGenerator"
 		systemProperty("api.moduleNames", modularProjects.map { it.javaModuleName }.sorted().joinToString(","))
-		jvmArgumentProviders += ClasspathSystemPropertyProvider("api.modulePath", apiReportClasspath.get())
-		argumentProviders += CommandLineArgumentProvider {
+		jvmArgumentProviders.add(ClasspathSystemPropertyProvider("api.modulePath", apiReportClasspath.get()))
+		argumentProviders.add(CommandLineArgumentProvider {
 			listOf(
 				"DEPRECATED=${deprecatedApisTableFile.get().asFile.absolutePath}",
 				"EXPERIMENTAL=${experimentalApisTableFile.get().asFile.absolutePath}",
 			)
-		}
+		})
 		outputs.cacheIf { true }
 		outputs.file(deprecatedApisTableFile)
 		outputs.file(experimentalApisTableFile)
@@ -366,9 +366,9 @@ tasks {
 		source(modularProjects.map { project ->
 			files(project.sourceSets.named { it.startsWith("main") }.map { it.allJava })
 		})
-		classpath = files(modularProjects.map { it.sourceSets.main.get().compileClasspath })
+		classpath.setFrom(files(modularProjects.map { it.sourceSets.main.get().compileClasspath }))
 
-		setMaxMemory("1024m")
+		maxMemory.set("1024m")
 		options.destinationDirectory = layout.buildDirectory.dir("docs/javadoc").get().asFile
 	}
 

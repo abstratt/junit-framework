@@ -5,7 +5,7 @@ plugins {
 
 val shadowed = configurations.dependencyScope("shadowed")
 val shadowedClasspath = configurations.resolvable("shadowedClasspath") {
-	extendsFrom(shadowed.get())
+	extendsFrom(shadowed)
 }
 
 configurations {
@@ -20,7 +20,7 @@ configurations {
 		}
 	}
 	compileClasspath {
-		extendsFrom(shadowed.get())
+		extendsFrom(shadowed)
 	}
 }
 
@@ -30,10 +30,10 @@ shadow {
 
 tasks {
 	javadoc {
-		classpath += shadowedClasspath.get()
+		classpath.from(shadowedClasspath.get())
 	}
 	checkstyleMain {
-		classpath += shadowedClasspath.get()
+		classpath.from(shadowedClasspath.get())
 	}
 	shadowJar {
 		configurations = listOf(shadowedClasspath.get())

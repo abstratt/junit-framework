@@ -6,8 +6,8 @@ plugins {
 
 val junit_4_12 = configurations.dependencyScope("junit_4_12")
 val junit_4_12_classpath = configurations.resolvable("junit_4_12_classpath") {
-	extendsFrom(configurations.testRuntimeClasspath.get())
-	extendsFrom(junit_4_12.get())
+	extendsFrom(configurations.testRuntimeClasspath)
+	extendsFrom(junit_4_12)
 }
 
 dependencies {
@@ -26,8 +26,8 @@ dependencies {
 tasks {
 	val test_4_12 by registering(Test::class) {
 		val test by testing.suites.existing(JvmTestSuite::class)
-		testClassesDirs = files(test.map { it.sources.output.classesDirs })
-		classpath = files(sourceSets.main.map { it.output }) + files(test.map { it.sources.output }) + junit_4_12_classpath.get()
+		testClassesDirs.setFrom(files(test.map { it.sources.output.classesDirs }))
+		classpath.setFrom(files(sourceSets.main.map { it.output }), files(test.map { it.sources.output }), junit_4_12_classpath)
 	}
 	check {
 		dependsOn(test_4_12)

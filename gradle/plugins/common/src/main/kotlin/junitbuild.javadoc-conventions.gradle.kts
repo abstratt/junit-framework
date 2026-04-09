@@ -16,12 +16,12 @@ val extension = JavadocConventionsExtension(project, javadocReference.get(), tas
 project.extensions.add("javadocConventions", extension)
 
 val javadocClasspath = configurations.resolvable("javadocClasspath") {
-	extendsFrom(configurations.compileClasspath.get())
-	extendsFrom(javadocReference.get())
+	extendsFrom(configurations.compileClasspath)
+	extendsFrom(javadocReference)
 }
 
 tasks.javadoc {
-	classpath = javadocClasspath.get()
+	classpath.setFrom(javadocClasspath)
 	options {
 		memberLevel = JavadocMemberLevel.PROTECTED
 		header = project.name
