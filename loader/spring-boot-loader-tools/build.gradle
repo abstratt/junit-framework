@@ -78,8 +78,8 @@ sourceSets {
 	}
 }
 
-tasks.named("compileJava") {
-	options.compilerArgs -= ['-Werror']
+tasks.named("compileJava", JavaCompile) {
+	options.compilerArgs.set(options.compilerArgs.get() - ['-Werror'])
 }
 
 plugins.withType(EclipsePlugin) {

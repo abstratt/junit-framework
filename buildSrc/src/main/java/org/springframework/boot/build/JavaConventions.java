@@ -265,7 +265,7 @@ class JavaConventions {
 			compile.doFirst((task) -> assertCompatible(compile));
 			compile.getOptions().setEncoding("UTF-8");
 			compile.getOptions().getRelease().set(RUNTIME_JAVA_VERSION);
-			Set<String> args = new LinkedHashSet<>(compile.getOptions().getCompilerArgs());
+			Set<String> args = new LinkedHashSet<>(compile.getOptions().getCompilerArgs().get());
 			args.addAll(List.of("-parameters", "-Werror", "-Xlint:unchecked", "-Xlint:deprecation", "-Xlint:rawtypes",
 					"-Xlint:varargs"));
 			compile.getOptions().setCompilerArgs(new ArrayList<>(args));
