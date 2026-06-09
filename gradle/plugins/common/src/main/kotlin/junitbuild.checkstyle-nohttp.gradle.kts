@@ -31,7 +31,7 @@ dependencies {
 tasks.register<Checkstyle>("checkstyleNohttp") {
 	group = "verification"
 	description = "Checks for illegal uses of http://"
-	classpath = files(configurations.checkstyle)
+	classpath.setFrom(files(configurations.checkstyle))
 	config = resources.text.fromFile(checkstyle.configDirectory.file("checkstyleNohttp.xml"))
 	source = fileTree(layout.projectDirectory) {
 		exclude(".git/**", "**/.gradle/**")

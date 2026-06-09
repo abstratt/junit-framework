@@ -79,10 +79,10 @@ tasks {
 			includeTags("missing-junit4")
 		}
 		setIncludes(listOf("**/JUnit4VersionCheckTests.class"))
-		testClassesDirs = files(test.map { it.sources.output.classesDirs })
-		classpath = files(test.map { it.sources.runtimeClasspath }).filter {
+		testClassesDirs.setFrom(files(test.map { it.sources.output.classesDirs }))
+		classpath.setFrom(files(test.map { it.sources.runtimeClasspath }).filter {
 			!it.name.startsWith("junit-4")
-		}
+		})
 	}
 	withType<Test>().named { it != testWithoutJUnit4.name }.configureEach {
 		(options as JUnitPlatformOptions).apply {

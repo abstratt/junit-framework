@@ -11,7 +11,7 @@ plugins {
 
 val roseauDependencies = configurations.dependencyScope("roseau")
 val roseauClasspath = configurations.resolvable("roseauClasspath") {
-	extendsFrom(roseauDependencies.get())
+	extendsFrom(roseauDependencies)
 }
 dependencies {
 	roseauDependencies(dependencyFromLibs("roseau-cli"))

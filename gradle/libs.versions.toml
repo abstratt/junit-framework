@@ -94,7 +94,7 @@ xmlunit = ["xmlunit-assertj", "xmlunit-placeholders", "xmlunit-jakarta-jaxb-impl
 bnd = { id = "biz.aQute.bnd", version.ref = "bnd" }
 buildParameters = { id = "org.gradlex.build-parameters", version = "1.4.5" }
 commonCustomUserData = { id = "com.gradle.common-custom-user-data-gradle-plugin", version = "2.5.0" }
-develocity = { id = "com.gradle.develocity", version = "4.4.0" }
+develocity = { id = "com.gradle.develocity", version = "3.19.2" }
 download = { id = "de.undercouch.download", version = "5.7.0" }
 errorProne = { id = "net.ltgt.errorprone", version = "5.1.0" }
 foojayResolver = { id = "org.gradle.toolchains.foojay-resolver", version = "1.0.0" }
@@ -105,6 +105,6 @@ kotlin = { id = "org.jetbrains.kotlin.jvm", version = "2.3.10" }
 node = { id = "com.github.node-gradle.node", version = "7.1.0" }
 nullaway = { id = "net.ltgt.nullaway", version = "3.0.0" }
 plantuml = { id = "io.freefair.plantuml", version = "9.2.0" }
-shadow = { id = "com.gradleup.shadow", version = "9.4.1" }
+shadow = { id = "com.gradleup.shadow", version = "9.3.2" }
 spotless = { id = "com.diffplug.spotless", version = "8.4.0" }
 spring-antora = { id = "io.spring.antora.generate-antora-yml", version = "0.0.1" }

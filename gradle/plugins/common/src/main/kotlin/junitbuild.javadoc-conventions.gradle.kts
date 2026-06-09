@@ -16,12 +16,12 @@ val extension = JavadocConventionsExtension(project, javadocReference.get(), tas
 project.extensions.add("javadocConventions", extension)
 
 val javadocClasspath = configurations.resolvable("javadocClasspath") {
-	extendsFrom(configurations.compileClasspath.get())
-	extendsFrom(javadocReference.get())
+	extendsFrom(configurations.compileClasspath)
+	extendsFrom(javadocReference)
 }
 
 tasks.javadoc {
-	classpath = javadocClasspath.get()
+	classpath.setFrom(javadocClasspath)
 	options {
 		memberLevel = JavadocMemberLevel.PROTECTED
 		header = project.name
@@ -43,7 +43,7 @@ tasks.javadoc {
 	val sourceUrl = "https://docs.junit.org/current"
 	val targetUrl = "https://docs.junit.org/${version.toString().replace("-SNAPSHOT", "")}"
 	doLast {
-		destinationDir!!.walkTopDown()
+		destinationDir.get().asFile.walkTopDown()
 			.filter { it.extension == "html" }
 			.forEach { file ->
 				val content = file.readText()
@@ -56,7 +56,7 @@ tasks.javadoc {
 }
 
 tasks.named<Jar>("javadocJar").configure {
-	from(tasks.javadoc.map { File(it.destinationDir, "element-list") }) {
+	from(tasks.javadoc.map { it.destinationDir.get().file("element-list").asFile }) {
 		// For compatibility with older tools, e.g. NetBeans 11
 		rename { "package-list" }
 	}

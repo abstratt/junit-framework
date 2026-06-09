@@ -95,8 +95,8 @@ val osgiProperties by tasks.registering(WriteProperties::class) {
 
 val osgiVerification = configurations.dependencyScope("osgiVerification")
 val osgiVerificationClasspath = configurations.resolvable("osgiVerificationClasspath") {
-	extendsFrom(configurations.runtimeClasspath.get())
-	extendsFrom(osgiVerification.get())
+	extendsFrom(configurations.runtimeClasspath)
+	extendsFrom(osgiVerification)
 }
 
 // Bnd's Resolve task is what verifies that a jar can be used in OSGi and
