@@ -154,9 +154,9 @@ tasks {
 	generateOpenTestHtmlReport {
 		mustRunAfter(consoleLauncherTest)
 		inputs.files(consoleLauncherTestEventXmlFiles).withPathSensitivity(RELATIVE).skipWhenEmpty()
-		argumentProviders += CommandLineArgumentProvider {
+		argumentProviders.add(CommandLineArgumentProvider {
 			consoleLauncherTestEventXmlFiles.files.map { it.absolutePath }.toList()
-		}
+		})
 	}
 
 	register<RunConsoleLauncher>("consoleLauncher") {
@@ -217,13 +217,13 @@ tasks {
 		classpath = tools.runtimeClasspath
 		mainClass = "org.junit.api.tools.ApiReportGenerator"
 		systemProperty("api.moduleNames", modularProjects.map { it.javaModuleName }.sorted().joinToString(","))
-		jvmArgumentProviders += ClasspathSystemPropertyProvider("api.modulePath", apiReportClasspath.get())
-		argumentProviders += CommandLineArgumentProvider {
+		jvmArgumentProviders.add(ClasspathSystemPropertyProvider("api.modulePath", apiReportClasspath.get()))
+		argumentProviders.add(CommandLineArgumentProvider {
 			listOf(
 				"DEPRECATED=${deprecatedApisTableFile.get().asFile.absolutePath}",
 				"EXPERIMENTAL=${experimentalApisTableFile.get().asFile.absolutePath}",
 			)
-		}
+		})
 		outputs.cacheIf { true }
 		outputs.file(deprecatedApisTableFile)
 		outputs.file(experimentalApisTableFile)
