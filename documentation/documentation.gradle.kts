@@ -377,9 +377,10 @@ tasks {
 		group = "Documentation"
 		description = "Fix links to external API specs in the locally aggregated Javadoc HTML files"
 
-		val inputDir = aggregateJavadocs.map { it.destinationDir!! }
+		// destinationDir is now a DirectoryProperty; flatMap unwraps the nested provider
+		val inputDir = aggregateJavadocs.flatMap { it.destinationDir }
 		inputs.property("externalModulesWithoutModularJavadoc", externalModulesWithoutModularJavadoc)
-		from(inputDir.map { File(it, "element-list") }) {
+		from(inputDir.map { it.file("element-list") }) {
 			// For compatibility with pre JDK 10 versions of the Javadoc tool
 			rename { "package-list" }
 		}

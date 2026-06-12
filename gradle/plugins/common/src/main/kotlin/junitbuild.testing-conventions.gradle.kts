@@ -137,8 +137,8 @@ tasks.withType<Test>().configureEach {
 
 	// Avoid passing unnecessary environment variables to the JVM (from GitHub Actions)
 	if (buildParameters.ci) {
-		environment.remove("RUNNER_TEMP")
-		environment.remove("GITHUB_ACTION")
+		// MapProperty has no remove(); resolve the inherited environment and re-set it without these keys
+		environment.set(environment.get() - setOf("RUNNER_TEMP", "GITHUB_ACTION"))
 	}
 
 	jvmArgumentProviders.add(CommandLineArgumentProvider {

@@ -217,7 +217,8 @@ val test by testing.suites.getting(JvmTestSuite::class) {
 					dependsOn(normalizeMavenRepo)
 					jvmArgumentProviders.add(MavenRepo(project, normalizeMavenRepo.map { it.destinationDir }))
 				}
-				environment.remove("JAVA_TOOL_OPTIONS")
+				// MapProperty has no remove(); resolve the inherited environment and re-set it without this key
+				environment.set(environment.get() - "JAVA_TOOL_OPTIONS")
 
 				jvmArgumentProviders.add(JarPath(project, thirdPartyJarsClasspath.get(), "thirdPartyJars"))
 				jvmArgumentProviders.add(JarPath(project, antJarsClasspath.get(), "antJars"))
