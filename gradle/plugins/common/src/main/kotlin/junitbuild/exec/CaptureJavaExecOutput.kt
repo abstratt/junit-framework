@@ -39,11 +39,11 @@ abstract class CaptureJavaExecOutput @Inject constructor(private val execOperati
         val outputFile = outputFile.get().asFile.toPath()
         Files.newOutputStream(outputFile).use { out ->
             execOperations.javaexec {
-                classpath = this@CaptureJavaExecOutput.classpath
+                classpath.setFrom(this@CaptureJavaExecOutput.classpath)
                 mainClass.set(this@CaptureJavaExecOutput.mainClass)
-                args = this@CaptureJavaExecOutput.args.get()
+                args.set(this@CaptureJavaExecOutput.args)
                 jvmArgumentProviders.addAll(this@CaptureJavaExecOutput.jvmArgumentProviders)
-                standardOutput = out
+                standardOutput.set(out)
             }
         }
     }

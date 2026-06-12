@@ -154,9 +154,9 @@ tasks {
 	generateOpenTestHtmlReport {
 		mustRunAfter(consoleLauncherTest)
 		inputs.files(consoleLauncherTestEventXmlFiles).withPathSensitivity(RELATIVE).skipWhenEmpty()
-		argumentProviders += CommandLineArgumentProvider {
+		argumentProviders.add(CommandLineArgumentProvider {
 			consoleLauncherTestEventXmlFiles.files.map { it.absolutePath }.toList()
-		}
+		})
 	}
 
 	register<RunConsoleLauncher>("consoleLauncher") {
@@ -217,13 +217,13 @@ tasks {
 		classpath = tools.runtimeClasspath
 		mainClass = "org.junit.api.tools.ApiReportGenerator"
 		systemProperty("api.moduleNames", modularProjects.map { it.javaModuleName }.sorted().joinToString(","))
-		jvmArgumentProviders += ClasspathSystemPropertyProvider("api.modulePath", apiReportClasspath.get())
-		argumentProviders += CommandLineArgumentProvider {
+		jvmArgumentProviders.add(ClasspathSystemPropertyProvider("api.modulePath", apiReportClasspath.get()))
+		argumentProviders.add(CommandLineArgumentProvider {
 			listOf(
 				"DEPRECATED=${deprecatedApisTableFile.get().asFile.absolutePath}",
 				"EXPERIMENTAL=${experimentalApisTableFile.get().asFile.absolutePath}",
 			)
-		}
+		})
 		outputs.cacheIf { true }
 		outputs.file(deprecatedApisTableFile)
 		outputs.file(experimentalApisTableFile)
@@ -368,7 +368,7 @@ tasks {
 		})
 		classpath = files(modularProjects.map { it.sourceSets.main.get().compileClasspath })
 
-		setMaxMemory("1024m")
+		maxMemory.set("1024m")
 		options.destinationDirectory = layout.buildDirectory.dir("docs/javadoc").get().asFile
 	}
 
@@ -377,9 +377,10 @@ tasks {
 		group = "Documentation"
 		description = "Fix links to external API specs in the locally aggregated Javadoc HTML files"
 
-		val inputDir = aggregateJavadocs.map { it.destinationDir!! }
+		// destinationDir is now a DirectoryProperty; flatMap unwraps the nested provider
+		val inputDir = aggregateJavadocs.flatMap { it.destinationDir }
 		inputs.property("externalModulesWithoutModularJavadoc", externalModulesWithoutModularJavadoc)
-		from(inputDir.map { File(it, "element-list") }) {
+		from(inputDir.map { it.file("element-list") }) {
 			// For compatibility with pre JDK 10 versions of the Javadoc tool
 			rename { "package-list" }
 		}

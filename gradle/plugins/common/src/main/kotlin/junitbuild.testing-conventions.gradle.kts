@@ -42,14 +42,14 @@ val generateOpenTestHtmlReport by tasks.registering(JavaExec::class) {
 	modularity.inferModulePath = true
 	args("html-report")
 	classpath(openTestReportingCliClasspath)
-	argumentProviders += objects.newInstance(HtmlReportParameters::class).apply {
+	argumentProviders.add(objects.newInstance(HtmlReportParameters::class).apply {
 		eventXmlFiles.from(tasks.withType<Test>().map {
 			objects.fileTree()
 				.from(it.reports.junitXml.outputLocation)
 				.include("junit-*/open-test-report.xml")
 		})
 		outputLocation = layout.buildDirectory.file("reports/open-test-report.html")
-	}
+	})
 	if (buildParameters.testing.hideOpenTestReportHtmlGeneratorOutput) {
 		standardOutput = object : OutputStream() {
 			override fun write(b: Int) {
@@ -137,24 +137,24 @@ tasks.withType<Test>().configureEach {
 
 	// Avoid passing unnecessary environment variables to the JVM (from GitHub Actions)
 	if (buildParameters.ci) {
-		environment.remove("RUNNER_TEMP")
-		environment.remove("GITHUB_ACTION")
+		// MapProperty has no remove(); resolve the inherited environment and re-set it without these keys
+		environment.set(environment.get() - setOf("RUNNER_TEMP", "GITHUB_ACTION"))
 	}
 
-	jvmArgumentProviders += CommandLineArgumentProvider {
+	jvmArgumentProviders.add(CommandLineArgumentProvider {
 		listOf(
 			"-Djunit.platform.reporting.open.xml.enabled=true",
 			"-Djunit.platform.reporting.open.xml.git.enabled=true",
 			"-Djunit.platform.reporting.output.dir=${reports.junitXml.outputLocation.get().asFile.absolutePath}/junit-{uniqueNumber}",
 		)
-	}
+	})
 	systemProperty("junit.platform.output.capture.stdout", "true")
 	systemProperty("junit.platform.output.capture.stderr", "true")
 	systemProperty("junit.platform.discovery.issue.severity.critical", "info")
 
-	jvmArgumentProviders += objects.newInstance(JavaAgentArgumentProvider::class).apply {
+	jvmArgumentProviders.add(objects.newInstance(JavaAgentArgumentProvider::class).apply {
 		classpath.from(javaAgentClasspath)
-	}
+	})
 	jvmArgs("-Xshare:off") // https://github.com/mockito/mockito/issues/3111
 
 	doFirst {
