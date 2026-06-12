@@ -66,19 +66,19 @@ abstract class RunConsoleLauncher @Inject constructor(private val execOperations
     fun execute() {
         val output = ByteArrayOutputStream()
         val result = execOperations.javaexec {
-            executable = javaLauncher.get().executablePath.asFile.absolutePath
-            classpath = runtimeClasspath
+            executable.set(javaLauncher.get().executablePath.asFile.absolutePath)
+            classpath.setFrom(runtimeClasspath)
             mainClass.set("org.junit.platform.console.ConsoleLauncher")
             args(this@RunConsoleLauncher.args.get())
             args(this@RunConsoleLauncher.commandLineArgs.get())
             argumentProviders.addAll(this@RunConsoleLauncher.argumentProviders.get())
             systemProperty("java.util.logging.manager", "org.apache.logging.log4j.jul.LogManager")
-            debug = debugging.get()
+            debug.set(debugging.get())
             if (hideOutput.get()) {
-                standardOutput = output
-                errorOutput = output
+                standardOutput.set(output)
+                errorOutput.set(output)
             }
-            isIgnoreExitValue = true
+            ignoreExitValue.set(true)
         }
         if (result.exitValue != 0 && hideOutput.get()) {
             System.out.write(output.toByteArray())
