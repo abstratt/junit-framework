@@ -215,19 +215,19 @@ val test by testing.suites.getting(JvmTestSuite::class) {
 				// is not executed.
 				if (enabled) {
 					dependsOn(normalizeMavenRepo)
-					jvmArgumentProviders += MavenRepo(project, normalizeMavenRepo.map { it.destinationDir })
+					jvmArgumentProviders.add(MavenRepo(project, normalizeMavenRepo.map { it.destinationDir }))
 				}
 				environment.remove("JAVA_TOOL_OPTIONS")
 
-				jvmArgumentProviders += JarPath(project, thirdPartyJarsClasspath.get(), "thirdPartyJars")
-				jvmArgumentProviders += JarPath(project, antJarsClasspath.get(), "antJars")
-				jvmArgumentProviders += MavenDistribution(project, unzipMavenDistribution, mavenDistributionDir)
+				jvmArgumentProviders.add(JarPath(project, thirdPartyJarsClasspath.get(), "thirdPartyJars"))
+				jvmArgumentProviders.add(JarPath(project, antJarsClasspath.get(), "antJars"))
+				jvmArgumentProviders.add(MavenDistribution(project, unzipMavenDistribution, mavenDistributionDir))
 
 				systemProperty("junit.modules", modularProjects.map { it.javaModuleName }.joinToString(","))
 
-				jvmArgumentProviders += CommandLineArgumentProvider {
+				jvmArgumentProviders.add(CommandLineArgumentProvider {
 					modularProjects.map { "-Djunit.moduleSourcePath.${it.javaModuleName}=${it.sourceSets["main"].allJava.sourceDirectories.filter { it.exists() }.asPath}" }
-				}
+				})
 
 				inputs.apply {
 					dir("projects").withPathSensitivity(RELATIVE)
@@ -254,10 +254,10 @@ val test by testing.suites.getting(JvmTestSuite::class) {
 					}
 				}
 
-				jvmArgumentProviders += JavaHomeDir(project, 17, develocity.testDistribution.enabled)
+				jvmArgumentProviders.add(JavaHomeDir(project, 17, develocity.testDistribution.enabled))
 
 				val gradleJavaVersion = JavaVersion.current().majorVersion.toInt()
-				jvmArgumentProviders += JavaHomeDir(project, gradleJavaVersion, develocity.testDistribution.enabled)
+				jvmArgumentProviders.add(JavaHomeDir(project, gradleJavaVersion, develocity.testDistribution.enabled))
 				systemProperty("gradle.java.version", gradleJavaVersion)
 			}
 		}
